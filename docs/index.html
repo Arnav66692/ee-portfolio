@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EE Status Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&family=Gloock&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion, a racing-livery status board in landonorris.com's craft, blue and white instead of olive and lime
+   IDEA   a driver's season site, but the driver is a chip: the hero hides the real MAC8 layout under a white contour map
+   PICTURE the cursor trail (or an idle figure eight) wipes the map to navy and shows the routed die underneath
+   COLOUR white #fff and mist #eef3ff, navy #0a1a4a ground, one accent cobalt #1f4dff, soft blue #8fb0ff for serif words on navy
+   TYPE   Mona Sans variable (caps at wdth 93 wght 750, labels wdth 80) + Gloock for accent words
+   LAYOUT hero full screen with copy bottom left and a notched deadline card, then marquee, statement, project gallery, SRC, timeline track, Ankhdjet, ideas, footer */
+:root{color-scheme:light;--navy:#0a1a4a;--navy2:#10245f;--deep:#060f2e;--white:#fff;--mist:#eef3ff;--line:#c8d5f5;--blue:#1f4dff;--soft:#8fb0ff;--g1:#dbe4fb;--g2:#9fb0d8;--g3:#4d5a80;--ease:cubic-bezier(.65,.05,0,1)}
+html{font-size:calc(clamp(992px,100vw,1920px)/1728*16);scroll-behavior:smooth;scroll-padding-top:5rem}
+@media(max-width:991px){html{font-size:calc(100vw/56)}}
+@media(max-width:600px){html{font-size:calc(100vw/36)}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--white);color:var(--navy);font-family:"Mona Sans",system-ui,sans-serif;font-variation-settings:"wdth" 100;font-weight:500;font-size:1.25rem;line-height:1.3;letter-spacing:-.01em;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3,p{margin:0}
+.caps{text-transform:uppercase;font-variation-settings:"wdth" 93;font-weight:750;line-height:.86;letter-spacing:-.03em}
+.serif{font-family:Gloock,"DM Serif Display",Georgia,serif;font-weight:400;text-transform:none;letter-spacing:-.01em}
+.lab{text-transform:uppercase;font-variation-settings:"wdth" 80;font-weight:750;font-size:.8rem;letter-spacing:.01em;line-height:1.1}
+.wrap{padding-inline:max(1.25rem,16px);max-width:1728px;margin-inline:auto}
+.notch{clip-path:polygon(0 1.1rem,1.1rem 0,calc(100% - 1.1rem) 0,100% 1.1rem,100% 100%,0 100%)}
+.nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:1.25rem max(1.25rem,16px);transition:color .4s var(--ease);pointer-events:none}
+.nav>*{pointer-events:auto}
+.nav.on-dark{color:var(--white)}
+.logo{display:block;text-decoration:none;transform-origin:left top;transform:scale(var(--s,1))}
+.logo .serif{display:block;font-size:1.6rem;line-height:.9}
+.logo .caps{display:block;font-size:1.6rem}
+.right{display:flex;gap:.6rem;transform-origin:right top;transform:scale(var(--s,1))}
+.btn{display:inline-flex;align-items:center;gap:.6rem;height:3.4rem;padding:0 1.2rem;border:0;border-radius:.54rem;background:var(--blue);color:var(--white);text-decoration:none;cursor:pointer;font:inherit;overflow:hidden}
+.btn .roll{display:inline-block;overflow:hidden;height:1.05em}
+.btn .roll span{display:inline-block;text-shadow:0 1.1em currentColor;transition:transform .6s var(--ease)}
+.btn:hover .roll span,.btn:focus-visible .roll span{transform:translateY(-1.1em)}
+.burger{width:3.4rem;height:3.4rem;border:1px solid currentColor;border-radius:.54rem;background:transparent;color:inherit;cursor:pointer;display:grid;place-content:center;gap:.35rem}
+.burger i{display:block;width:1.2rem;height:2px;background:currentColor;transition:transform .5s var(--ease)}
+.menu-open .burger i:first-child{transform:translateY(.22rem) rotate(45deg)}
+.menu-open .burger i:last-child{transform:translateY(-.22rem) rotate(-45deg)}
+.menu-open .nav{color:var(--white)}
+.menu{position:fixed;inset:0;z-index:15;background:var(--navy);color:var(--white);clip-path:ellipse(120% 0% at 50% 0%);transition:clip-path .8s cubic-bezier(.215,.61,.355,1);display:grid;align-content:end;padding:6rem max(1.25rem,16px) 3rem;visibility:hidden}
+.menu-open .menu{clip-path:ellipse(120% 100% at 50% 20%);visibility:visible}
+.menu a{display:block;text-decoration:none;font-size:clamp(2.6rem,8vw,7rem);overflow:hidden}
+.menu a span{display:inline-block;transform:translateY(110%);transition:transform .7s cubic-bezier(.34,1.56,.64,1)}
+.menu-open .menu a span{transform:none}
+.menu a:nth-child(2) span{transition-delay:.08s}.menu a:nth-child(3) span{transition-delay:.16s}.menu a:nth-child(4) span{transition-delay:.24s}.menu a:nth-child(5) span{transition-delay:.32s}
+.menu a:hover .serif,.menu a:focus-visible .serif{color:var(--soft)}
+.hero{position:relative;height:100svh;min-height:36rem;background:var(--white);overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero .fallback{position:absolute;right:0;top:50%;width:66%;transform:translateY(-50%);display:none}
+.nogl .hero{background:var(--navy)}.nogl .hero .fallback{display:block}.nogl .hero-copy{color:var(--white)}
+.hero-copy{position:absolute;left:max(1.25rem,16px);bottom:2.5rem;max-width:44rem}
+.hero-copy .lab{margin-bottom:1rem;color:var(--g3)}
+.hero h1{font-size:clamp(3.4rem,7.94rem,12vw)}
+.hero h1 .serif{color:var(--blue)}
+.hero-copy p{margin-top:1.2rem;max-width:30rem}
+.race{position:absolute;right:max(1.25rem,16px);bottom:2.5rem;width:13rem;padding:1.4rem 1.2rem 1.2rem;background:var(--navy);color:var(--white)}
+.race .lab{color:var(--soft)}
+.race b{display:block;font-size:3.6rem;margin:.5rem 0 .3rem}
+.race hr{border:0;border-top:1px solid var(--navy2);margin:.8rem 0}
+.race p{font-size:.95rem;line-height:1.25}
+.marq{background:var(--navy);color:var(--white);padding:2.2rem 0;overflow:hidden}
+.row{display:flex;width:max-content;animation:mq 38s linear infinite}
+.row.b{animation-direction:reverse;animation-duration:44s}
+.flip .row{animation-direction:reverse}.flip .row.b{animation-direction:normal}
+.row span{font-size:4.5rem;padding-right:3rem;white-space:nowrap}
+.row.a span{color:var(--soft)}.row.b span{color:var(--g1)}
+@keyframes mq{to{transform:translateX(-50%)}}
+.stmt{background:var(--navy);color:var(--white);padding:5rem 0 7rem;text-align:center}
+.stmt h2{font-size:clamp(2.6rem,5.6rem,9vw);max-width:96rem;margin-inline:auto}
+.stmt .serif{color:var(--soft)}
+.stmt p{margin:2.4rem auto 0;max-width:40rem;color:var(--g1)}
+.line{display:inline-block;position:relative}
+.hl{position:relative}
+.hl::after{content:"";position:absolute;inset:0;background:var(--blue);transform-origin:right;transform:scaleX(0);pointer-events:none}
+.pre.hl{clip-path:inset(0 100% 0 0)}
+.pre.hl::after{transform:scaleX(1);transform-origin:left}
+.go.hl{clip-path:inset(0);transition:clip-path .6s cubic-bezier(.25,.46,.45,.94)}
+.go.hl::after{transform:scaleX(0);transform-origin:right;transition:transform .6s cubic-bezier(.25,.46,.45,.94) .3s}
+.done{background:var(--deep);color:var(--white);padding:6rem 0}
+.head{display:flex;justify-content:space-between;align-items:end;gap:2rem;margin-bottom:3rem;flex-wrap:wrap}
+.head h2{font-size:clamp(2.8rem,4.5rem,10vw)}
+.head p{max-width:30rem;color:var(--g2)}
+.done .serif,.ank .serif{color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}
+.card{position:relative;background:#0d1d52;border:1px solid #1c3277;padding:1.6rem 1.4rem 1.4rem;display:flex;flex-direction:column;gap:.9rem;min-height:21rem;overflow:hidden;transform:translateY(var(--off,0))}
+.card::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(31,77,255,.35),rgba(31,77,255,0) 60%);clip-path:inset(100% 0 0 0);transition:clip-path .75s var(--ease)}
+.card:hover::before{clip-path:inset(0)}
+.card>*{position:relative}
+.card h3{font-size:2rem}
+.card .big{font-size:3.6rem;color:var(--white);margin-top:auto;white-space:nowrap}
+.card .sub{color:var(--g1);font-size:1rem}
+.card .st{display:flex;justify-content:space-between;gap:1rem;border-top:1px solid #1c3277;padding-top:.8rem;font-size:.95rem;color:var(--soft)}
+.card .st span:last-child{color:var(--g2);text-align:right}
+.week{margin-top:1.25rem;background:var(--blue);color:var(--white);padding:1.3rem 1.4rem;display:flex;gap:2rem;flex-wrap:wrap;align-items:baseline}
+.week .lab{color:var(--g1)}
+.src{background:var(--white);padding:6rem 0}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:4rem;align-items:start}
+.src h2{font-size:clamp(2.8rem,6rem,12vw)}
+.src h2 .serif{color:var(--blue)}
+.src .copy p+p{margin-top:1rem}
+.rows{margin-top:2rem;border-top:1px solid var(--line)}
+.rows div{display:grid;grid-template-columns:9rem minmax(0,1fr);gap:1rem;padding:.9rem 0;border-bottom:1px solid var(--line)}
+.rows b{font-variation-settings:"wdth" 85;font-weight:750;white-space:nowrap}
+.rule{margin-top:2rem;padding:1.2rem 1.4rem;background:var(--mist);border-left:4px solid var(--blue)}
+.next{background:var(--mist);padding:6rem 0 5rem}
+.next .head p{color:var(--g3)}
+.next h2 .serif{color:var(--blue)}
+.track{display:flex;gap:1.25rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 max(1.25rem,16px) 1.5rem;scrollbar-width:thin}
+.stop{flex:0 0 min(22rem,80vw);scroll-snap-align:start;background:var(--white);border:1px solid var(--line);padding:1.6rem 1.4rem;display:flex;flex-direction:column;gap:.9rem;min-height:19rem}
+.stop .d{font-size:3rem;color:var(--navy)}
+.stop .tag{margin-top:auto;color:var(--blue)}
+.stop:nth-child(3n+2){background:var(--navy);color:var(--white);border-color:var(--navy)}
+.stop:nth-child(3n+2) .d{color:var(--white)}.stop:nth-child(3n+2) .tag{color:var(--soft)}
+.arrows{display:flex;gap:.6rem}
+.sq{width:3.4rem;height:3.4rem;border:0;border-radius:.54rem;background:var(--blue);color:var(--white);font:inherit;font-size:1.4rem;cursor:pointer}
+.ank{background:var(--navy);color:var(--white);padding:6rem 0}
+.ank .head p{color:var(--g1)}
+.score{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.25rem}
+.panel{border:1px solid #1c3277;background:#0d1d52;padding:1.6rem 1.4rem}
+.panel h3{font-size:1.8rem;margin-bottom:1.2rem}
+.bar{display:grid;grid-template-columns:8.5rem minmax(0,1fr) 9.5rem;gap:.8rem;align-items:center;margin:.7rem 0;font-size:1rem}
+.bar i{display:block;height:1.4rem;background:var(--g3)}
+.bar.us i{background:var(--blue)}
+.bar em{font-style:normal;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{font-size:.95rem;color:var(--g2);margin-top:.9rem}
+.routes{margin-top:1.25rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
+.route{background:var(--white);color:var(--navy);padding:1.6rem 1.4rem;display:flex;flex-direction:column;gap:.8rem}
+.route h3{font-size:2rem}
+.route .lab{color:var(--blue)}
+.route dl{display:grid;grid-template-columns:6.5rem minmax(0,1fr);gap:.45rem 1rem;margin:0;font-size:1rem}
+.route dt{font-variation-settings:"wdth" 85;font-weight:750}
+.route dd{margin:0}
+.lose{margin-top:1.25rem;border:1px dashed var(--g3);padding:1.2rem 1.4rem;color:var(--g1)}
+.ideas{background:var(--white);padding:6rem 0}
+.ideas h2 .serif{color:var(--blue)}
+.chip{background:var(--mist);color:var(--navy);padding:6rem 0}
+.chip .head p{color:var(--g3)}
+.chip h2 .serif{color:var(--blue)}
+.stack3{display:grid;grid-template-columns:3fr 1fr 1.5fr;gap:.6rem;margin-bottom:.6rem}
+.blk{padding:1.4rem 1.3rem;min-height:10rem;display:flex;flex-direction:column;justify-content:space-between;gap:1rem}
+.blk b{font-size:1.9rem;line-height:.95}
+.blk.rom{background:var(--navy);color:var(--white)}
+.blk.patch{background:var(--blue);color:var(--white)}
+.blk.state{background:var(--white);border:1px solid var(--line)}
+.blk .lab{opacity:.75}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin-bottom:3rem}
+.flow div{background:var(--white);border:1px solid var(--line);padding:1rem 1.2rem;font-size:1rem}
+.flow b{display:block;margin-bottom:.3rem}
+.ev{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
+.evp{background:var(--white);padding:1.6rem 1.4rem;border:1px solid var(--line)}
+.evp h3{font-size:1.8rem;margin-bottom:1rem}
+.evp ul{margin:0;padding-left:1.1rem;display:grid;gap:.6rem;font-size:1rem}
+.evp.open h3{color:var(--blue)}
+.rival{margin-top:1.25rem;border:1px dashed var(--line);padding:1.2rem 1.4rem;font-size:1rem}
+.ideas .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ideas .head p{color:var(--g3)}
+.all{background:var(--deep);color:var(--white);padding:6rem 0}
+.all .head p{color:var(--g1)}
+.all h2 .serif{color:var(--soft)}
+.grp{margin-top:2.6rem}
+.grp h3{font-size:1.8rem;color:var(--soft);margin-bottom:.6rem}
+.irow{display:grid;grid-template-columns:17rem 8.5rem minmax(0,1fr);gap:1.2rem;padding:.75rem 0;border-top:1px solid #1c3277;font-size:1rem;line-height:1.35}
+.irow b{font-variation-settings:"wdth" 85;font-weight:750}
+.irow i{font-style:normal;color:var(--g2)}
+.irow i.on{color:var(--white)}
+.irow i.off{color:var(--g3)}
+.irow i.new{color:var(--soft);font-weight:700}
+.grp .cnt{font-size:1rem;color:var(--g2);margin-left:.5rem;letter-spacing:0}
+.tnote{color:var(--g1);font-size:1rem;margin:0 0 .9rem;max-width:44rem}
+.ideas .route{background:var(--mist);border:1px solid var(--line)}
+.foot{background:var(--blue);padding:1.25rem}
+.fpanel{background:var(--navy);color:var(--white);padding:4rem max(1.25rem,16px) 2rem}
+.fpanel h2{font-size:clamp(2.8rem,6.5rem,12vw)}
+.fpanel h2 .serif{color:var(--soft)}
+.fcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem;margin-top:3rem;font-size:1rem;color:var(--g1)}
+.fcols a{display:block;margin:.3rem 0;color:var(--white)}
+.fcols .lab{color:var(--soft);margin-bottom:.6rem}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+@media(max-width:991px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:minmax(0,1fr);gap:2.5rem}.score,.routes{grid-template-columns:minmax(0,1fr)}.card{transform:none}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.hero-copy{bottom:13rem;right:max(1.25rem,16px)}.race{left:max(1.25rem,16px);right:max(1.25rem,16px);bottom:1.25rem;width:auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 1rem;align-items:center;padding:1rem 1.2rem}.race hr{display:none}.race b{font-size:2.6rem;margin:0;grid-column:1;grid-row:1/3;white-space:nowrap}.race .lab,.race p{grid-column:2}.bar{grid-template-columns:6.5rem minmax(0,1fr) 7.5rem}.fcols{grid-template-columns:minmax(0,1fr)}.stack3,.ev,.ideas .grid{grid-template-columns:minmax(0,1fr)}.irow{grid-template-columns:minmax(0,1fr) auto;gap:.3rem 1rem}.irow span{grid-column:1/-1}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.blk{min-height:0}.rows div{grid-template-columns:minmax(0,1fr)}.right .btn{display:none}}
+@media(prefers-reduced-motion:reduce){.row{animation:none}.pre.hl{clip-path:none}.pre.hl::after{transform:scaleX(0)}.menu,.menu a span,.card::before{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="nav" id="nav">
+  <a class="logo" href="#top" aria-label="Arnav Singh, top of page"><span class="serif">Arnav</span><span class="caps">Singh EE</span></a>
+  <div class="right">
+    <a class="btn lab" href="#next"><span class="roll"><span>The plan</span></span></a>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+  </div>
+</header>
+<nav class="menu" id="menu" aria-label="Sections">
+  <a class="caps" href="#chip"><span>The chip that stays <span class="serif">current</span></span></a>
+  <a class="caps" href="#done"><span>What we <span class="serif">built</span></span></a>
+  <a class="caps" href="#src"><span>The <span class="serif">SRC</span> proposal</span></a>
+  <a class="caps" href="#next"><span>What comes <span class="serif">next</span></span></a>
+  <a class="caps" href="#ankhdjet"><span>Beating <span class="serif">Ankhdjet</span></span></a>
+  <a class="caps" href="#ideas"><span>Ten big <span class="serif">bets</span></span></a>
+  <a class="caps" href="#all"><span>Every idea, <span class="serif">ranked</span></span></a>
+</nav>
+
+<main>
+<section class="hero" id="top" data-nav="light">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <img class="fallback" src="img/die.webp" alt="3D render of the routed MAC8 layout on Sky130, blue metal tracks over cell rows">
+  <div class="hero-copy">
+    <p class="lab">EE portfolio, status on Dec 5, 2026</p>
+    <h1 class="caps">Chips that <span class="serif">stay</span> right</h1>
+    <p>What we built, what comes next, and how we pass Ankhdjet. Under the map is the real routed MAC8 layout.</p>
+  </div>
+  <aside class="race notch" aria-label="Next deadline">
+    <p class="lab">Next deadline</p>
+    <b class="caps">Dec 7</b>
+    <hr>
+    <p>GSDSEF accounts close at 11:59 PM PT. Your teacher signs up first.</p>
+  </aside>
+</section>
+
+<section class="marq" id="marq" aria-label="Projects">
+  <div class="row a"><span class="serif">MAC8 Release</span><span class="serif">Model to chip</span><span class="serif">Packed engine</span><span class="serif">Release gate</span><span class="serif">Protocol emulator</span><span class="serif">MAC8 Release</span><span class="serif">Model to chip</span><span class="serif">Packed engine</span><span class="serif">Release gate</span><span class="serif">Protocol emulator</span></div>
+  <div class="row b"><span class="caps">Sky130</span><span class="caps">iCEBreaker</span><span class="caps">Tiny Tapeout</span><span class="caps">IHP 130nm</span><span class="caps">vLLM</span><span class="caps">Sky130</span><span class="caps">iCEBreaker</span><span class="caps">Tiny Tapeout</span><span class="caps">IHP 130nm</span><span class="caps">vLLM</span></div>
+</section>
+
+<section class="stmt" data-nav="dark">
+  <div class="wrap">
+    <h2 class="caps" id="statement">We build chips and tools that <span class="serif">check</span> an AI model before it ships. The software proof is <span class="serif">done</span>. Next is real hardware.</h2>
+    <p class="hl">Five of six projects now wait on a physical thing, a board, a GPU or a shuttle slot, not on design work. So the plan buys the cheap things first and parks the expensive ones.</p>
+  </div>
+</section>
+
+<section class="chip" id="chip" data-nav="light">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="caps">The chip that stays <span class="serif">current</span></h2>
+      <p class="hl">A model burned into silicon runs fast and cheap, then goes stale the day a better version ships. Our plan keeps the stable weights in ROM and leaves a small writable bank, so upgrades install as patches instead of a new chip.</p>
+    </div>
+    <div class="stack3" aria-label="Chip layout">
+      <div class="blk rom"><span class="lab">Mask ROM, burned in</span><b class="caps">Stable weights of Bonsai 2.5 27B</b><span>Sits next to the arithmetic, so most weight reads never leave the chip.</span></div>
+      <div class="blk patch"><span class="lab">Writable</span><b class="caps">Patch bank</b><span>Upgrades, at most 10% of weight bytes.</span></div>
+      <div class="blk state"><span class="lab">SRAM or DRAM</span><b class="caps">Live state</b><span>KV cache and activations, 0.5 GiB at 8,192 tokens of context.</span></div>
+    </div>
+    <div class="flow" aria-label="How an upgrade installs">
+      <div><b>Signed patch</b>Built against one frozen base and signed.</div>
+      <div><b>Check the delta</b>Verify only the changed blocks against the base hashes.</div>
+      <div><b>Switch at once</b>Activate between queries, never half applied.</div>
+      <div><b>Roll back</b>A worse or interrupted patch reverts to the last good one.</div>
+    </div>
+    <div class="ev">
+      <div class="evp notch"><h3 class="caps">Already shown</h3><ul>
+        <li>One real Bonsai 27B layer, 89,128,960 weights, replayed on the Mac. 417,792 outputs match MLX, worst error 0.00047.</li>
+        <li>Patch bank RTL simulates activate, reject and roll back. Right-sizing cut block RAM from 60 to 35.</li>
+        <li>Cost of updateability: plus 3.39% and 6.88% routed area at 2x128 and 8x128, query time unchanged at 285 cycles.</li>
+        <li>Checking an update reads 149.9x fewer bytes than a full scan, 1.45x faster.</li>
+        <li>One upgrade worked on the frozen 27B model without hurting unrelated answers. A 61,653-byte patch took Banking77 from 201 to 217 of 240 and moved ARC by 2 of 200 when forced on. The same patch trained without the preservation term lost 43 of 200.</li>
+      </ul></div>
+      <div class="evp open notch"><h3 class="caps">Still open</h3><ul>
+        <li>The second upgrade did nothing. 48 of 56 before and after.</li>
+        <li>The Dec 5 slot pilot did not pass. A full tune of the last layer gained 7 of 240 against a bar of 12, too small to judge a patch against. A 16 MiB row patch matched it at 208, an equal-byte LoRA got 206, and unrelated answers moved by 3 of 200 at most.</li>
+        <li>Real releases rewrite almost everything. Kimi K3 to K3.1 Pro shared zero of 96 weight shards. Upgrades have to be trained to fit the bank.</li>
+        <li>The overlay alone costs 31.94% and 27.86% at synthesis. Target is 10%.</li>
+        <li>The 32,768-weight Bonsai slice failed routing as one block.</li>
+        <li>No die yet. The real proof is two useful upgrades on one returned chip, at 2x lower energy per task than a GPU.</li>
+      </ul></div>
+    </div>
+    <p class="rival">Close prior work. ROMA keeps a quantized base in ROM with LoRA weights in SRAM, and BitROM and TOM do the same for ternary models. Taalas ships a hardwired Llama 3.1 8B with LoRA updates, and AMD agreed to buy it in August 2026. So the frozen base is not new. What nobody has shown is two useful upgrades on the same fixed chip with a measured energy win, and that is the claim we would have to earn.</p>
+  </div>
+</section>
+
+<section class="done" id="done" data-nav="dark">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="caps">What we <span class="serif">built</span></h2>
+      <p class="hl">Every number comes from a file in the portfolio. Agents wrote most of the code. Arnav set the goals, the checks and the pass bars.</p>
+    </div>
+    <div class="grid" id="cards"></div>
+    <div class="week notch"><span class="lab">This week</span><span>A ranked project plan, an SRC prep pack with every fact and source, and a sign-up for the Jane Street contest.</span></div>
+  </div>
+</section>
+
+<section class="src" id="src" data-nav="light">
+  <div class="wrap split">
+    <h2 class="caps">The SRC proposal, <span class="serif">simply</span></h2>
+    <div class="copy">
+      <p class="hl">SRC means Scientific Review Committee. It is the San Diego science fair's safety check. Before you run an experiment, you send a short research plan and a few forms, and they approve it.</p>
+      <p class="hl">Our experiment is the MAC8 board test. Can an $80 FPGA accept a good model update, reject a bad one and recover when the USB cable is pulled mid-update. The fair is optional. It matters only if you want a judged venue and a path to ISEF.</p>
+      <div class="rows">
+        <div><b>Mon Dec 7</b><span>Teacher makes a GSDSEF account, then you make yours, by 11:59 PM PT.</span></div>
+        <div><b>Wed Dec 9</b><span>Submit Tabs 1 to 5 by 11:59 PM PT.</span></div>
+        <div><b>Mon Dec 14</b><span>Resubmit only if they send it back.</span></div>
+      </div>
+      <p class="rule">You write the plan yourself. ISEF rule 8 bars AI-written research plans. The prep pack has the facts, sources and questions. Run every board test yourself, or it becomes a human-participant study.</p>
+    </div>
+  </div>
+</section>
+
+<section class="next" id="next" data-nav="light">
+  <div class="wrap head">
+    <h2 class="caps">What comes <span class="serif">next</span></h2>
+    <div class="arrows"><button class="sq" id="prev" aria-label="Earlier steps">&larr;</button><button class="sq" id="nextb" aria-label="Later steps">&rarr;</button></div>
+  </div>
+  <div class="track" id="track" tabindex="0" aria-label="Timeline, scrolls sideways"></div>
+</section>
+
+<section class="ank" id="ankhdjet" data-nav="dark">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="caps">Beating <span class="serif">Ankhdjet</span></h2>
+      <p class="hl">We already win on speed. We lose on size. The way through is to measure the fair rival, then shrink into its tile, then win where a mask-programmed chip cannot play.</p>
+    </div>
+    <div class="score">
+      <div class="panel notch">
+        <h3 class="caps">Cycles per query</h3>
+        <div class="bar us"><span>Our engine</span><i style="width:19.4%"></i><em>77</em></div>
+        <div class="bar"><span>Darga, fastest</span><i style="width:100%"></i><em>396</em></div>
+        <p class="note">Same 64x32 ternary matrix, same 76 payload bytes, exact routed replay. 5.14x fewer cycles.</p>
+      </div>
+      <div class="panel notch">
+        <h3 class="caps">Area, square microns</h3>
+        <div class="bar us"><span>Our 3x2 engine</span><i style="width:100%"></i><em>64,575.7</em></div>
+        <div class="bar"><span>Darga std-cell</span><i style="width:27.1%"></i><em>17,470.5</em></div>
+        <div class="bar"><span>Darga array only</span><i style="width:8.3%"></i><em>5,345</em></div>
+        <p class="note">The 17,470.5 rebuild is Darga's slower 4-accumulator controller, not the 396-cycle one. The 5,345 figure is its custom weight array alone.</p>
+      </div>
+    </div>
+    <div class="routes" id="routes"></div>
+    <p class="lose">Not winnable soon. Raw weight density against Darga's custom mask array, 2.21 square microns per ternary weight. Standard cells cannot match a hand-drawn bitcell. Pick fights we can win.</p>
+  </div>
+</section>
+
+<section class="ideas" id="ideas" data-nav="light">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="caps">Ten big <span class="serif">bets</span></h2>
+      <p class="hl" id="ideas-note">Ordered by how much each would change the field if it works. None is proven yet. Each card says what would prove it, and the first four build the chip above.</p>
+    </div>
+    <div class="grid" id="ideas-grid"></div>
+  </div>
+</section>
+<section class="all" id="all" data-nav="dark">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="caps">Every idea, <span class="serif">ranked</span></h2>
+      <p class="hl" id="all-note">Pulled from every plan, report and handoff in the portfolio, cut ideas included. Numbers come from the files.</p>
+    </div>
+    <div id="allgrid"></div>
+  </div>
+</section>
+</main>
+
+<footer class="foot" data-nav="dark">
+  <div class="fpanel notch">
+    <h2 class="caps">Prove it on <span class="serif">real</span> hardware</h2>
+    <div class="fcols">
+      <div><p class="lab">Venues</p><a href="https://www.gsdsef.org/information/schedule">GSDSEF schedule</a><a href="https://tinytapeout.com/competitions/jane-street-tt-protocol-emulator/">Jane Street contest</a><a href="https://tinytapeout.com/runs/">Tiny Tapeout runs</a></div>
+      <div><p class="lab">Board</p><a href="https://docs.icebreaker-fpga.org/hardware/icebreaker/">iCEBreaker docs</a><a href="https://www.mouser.in/new/1bitsquared/1bitsquared-icebreaker-fpga-dev-boards/">iCEBreaker at Mouser</a></div>
+      <div><p class="lab">Sources</p><p>Numbers come from the portfolio files as of Dec 5, 2026. The hero image is the MAC8 layout render from the Chip Design Track repo.</p></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+{
+const done=[
+ {n:"MAC8",w:"An int8 multiply-add block, taken from RTL to a finished Sky130 chip layout.",b:"RTL to GDS",s:"First commit Jul 13, 2026",st:"Done",x:"Layout closed"},
+ {n:"MAC8 Release",w:"An $80 FPGA scores a new model on labeled data and lets it take over only if it is better.",b:"240/240",s:"frames matched in the software dry run, 10,728 UART bytes matched",st:"Software done",x:"Waits on a board"},
+ {n:"Model to chip",w:"Turns a small trained classifier into a checked chip layout with a receipt.",b:"1,929/1,929",s:"DigitNet frames correct, 19/19 Tiny Tapeout prechecks",st:"Built",x:"Receipt says not submission ready"},
+ {n:"Packed engine",w:"A fixed-weight math engine racing Ankhdjet's Darga chip.",b:"77 vs 396",s:"cycles per query, 5.14x fewer",st:"Routed",x:"38 slew violations left"},
+ {n:"Release gate",w:"Checks a new model on a vLLM server before real users see it.",b:"Local",s:"works on the Mac, never run on real serving",st:"Built",x:"Needs one real GPU"},
+ {n:"Near-memory MoE",w:"Keeps expert weights near the math to cut traffic on a Granite model.",b:"20.86x",s:"less socket traffic cold, 26.06x warm, on 4 prompts",st:"Pilot",x:"Too few prompts to trust"}
+];
+const next=[
+ {d:"Sun Dec 6",t:"Ask the CCA fair coordinator if you are eligible. Ask your teacher to make their GSDSEF account. Make the two MAC8 repos readable.",g:"You only"},
+ {d:"Mon Dec 7",t:"Create your GSDSEF student account by 11:59 PM PT. Skip the GF180 shuttles closing the same day.",g:"Hard deadline"},
+ {d:"Wed Dec 9",t:"Submit the SRC proposal by 11:59 PM PT. You write it from the prep pack.",g:"Hard deadline"},
+ {d:"This week",t:"Order an iCEBreaker and a data Micro-USB cable, about $80 at Mouser.",g:"Unblocks the board test"},
+ {d:"Dec 14 to 15",t:"Jane Street pilot. Build only the UART path. It must pass tests and the Tiny Tapeout precheck in two days.",g:"Go or no-go"},
+ {d:"Dec 16 to Jan 16",t:"If go, add SPI, I2C, reprogramming and the write-up. Withdraw if all three protocols are not passing by Jan 8.",g:"Build window"},
+ {d:"Board day",t:"Run accept, reject and USB-cut recovery, three times each on fresh runs. Only after SRC approval.",g:"MAC8 Release"},
+ {d:"Dec 31",t:"If slew is not at zero, stop the repair and freeze the claim at 19/19 prechecks with 38 slew violations.",g:"Stop rule"},
+ {d:"Jan 18",t:"Jane Street entry due. Plan for 11:59 PM AoE, which is Jan 19 at 3:59 AM PT.",g:"Contest"},
+ {d:"Feb 1",t:"GSDSEF digital presentation due for Quality Screening.",g:"Fair"},
+ {d:"March",t:"Run the Release Gate on one real vLLM GPU with AMD's $100 credit. Fair Week is Mar 8 to 14.",g:"GPU and fair"},
+ {d:"May 2027",t:"Submit DigitNet to TTSKY27a, which ships in November 2027.",g:"Tapeout"}
+];
+const ideas=[
+{k:"The big one",n:"A chip that stays current",w:"Burn Bonsai 2.5 27B's stable weights into ROM next to the math, keep a writable bank, and ship model upgrades as patches instead of new chips.",y:"ROMA, BitROM, TOM and Taalas already pair a ROM base with LoRA. Two useful upgrades on one fixed chip, with an energy win, is still unshown.",c:"FPGA prototype first, silicon last",p:"Two useful patches on one die, each with 90% of a full retune's gain, at 2x lower energy per task than a GPU."},
+{k:"Feeds the chip",n:"Train upgrades to fit the slot",w:"Train each new version so it only touches the writable 10%, then publish the curve of how much of a real upgrade fits at 1, 5 and 10%.",y:"Release-to-release diffs are dense, so the fit has to be trained in. One profile already gained 15 of 240 on Banking77.",c:"3 to 4 weeks on the Mac",p:"Beat an equal-byte LoRA, under 2 points of regression on unrelated tasks, losses reported too."},
+{k:"Feeds the chip",n:"Prove chip equals model",w:"Prove the compiled chip matches the model on every input, then rebuild someone else's Tiny Tapeout tile from its model file in one command.",y:"DigitNet passes 1,929 frames and 19 prechecks, but the every-input proof is pending. No open flow found claims one.",c:"2 to 3 weeks",p:"The proof finishes on the Mac, and a planted bad netlist fails it."},
+{k:"Makes updates safe",n:"Check the patch, not the chip",w:"When an upgrade lands, verify only the blocks it changed, chained to the frozen base by hashes.",y:"Already 149.9x fewer bytes than a full scan on a real Bonsai layer.",c:"2 weeks",p:"Verify and deploy the same patch faster than a cold rebuild, with rollback rerun every time."},
+{k:"Beat the rival",n:"Beat Ankhdjet on cost",w:"We run its matrix in 77 cycles to its 396. Next, measure its real 396-cycle controller and fit our engine in its 1x2 tile.",y:"Ankhdjet is the open hardwired-weights compiler. Its chip is fixed at the masks, ours updates.",c:"About a day, then 2 to 4 weeks",p:"Same tile, lower area times cycles, every physical gate closed."},
+{k:"Industry ceiling",n:"One release gate everywhere",w:"The same signed approve, verify, activate and roll back steps on vLLM GPUs, an $80 FPGA and the chip, tested with one fault catalog.",y:"GPUs use canaries, boards use A/B boot, fixed chips need a respin. MAC8 already matched 240 of 240 frames in software.",c:"4 to 6 weeks, GPU for the vLLM half",p:"Zero unapproved activations on every target, and one outside team runs it."},
+{k:"Due Jan 19, 3:59 AM PT",n:"Jane Street, proven timing",w:"A protocol engine with timing proven for every instruction and an assembler checked on all 65,536 instruction words.",y:"Past Tiny Tapeout protocol tiles cannot take a new protocol. No PIO clone or PIO timing proof was found.",c:"5 weeks",p:"In 2 days, UART TX passes tests and its program is proven for all 256 bytes."},
+{k:"Open tool, 10x",n:"Sweep every RAM size",w:"Run OpenROAD's RAM generator on all 4,096 sizes from 1 to 64 by 1 to 64, each checked for DRC, LVS and timing.",y:"Its paper tests 5 sizes. The maintainers list the full sweep as an unchecked task in issue 9392.",c:"2 weeks sampled, 6 to 8 full",p:"Time one build first. A 50-size sample is already 10x the published set."},
+{k:"Long shot",n:"Hardwire the busy experts",w:"For giant mixture-of-experts models like Ergo, burn only the experts that stay busy across workloads and serve the rest from normal memory.",y:"On Granite our near-memory path cut socket traffic 20.86x. Ergo needs 626 GB of weights and a rented host.",c:"Months, rented hardware",p:"5x lower measured traffic on a real link, matched quality and p95."},
+{k:"Long shot",n:"Fixed drafter, swappable brain",w:"A hardwired chip drafts the next tokens and any frontier model checks them, so the checker upgrades without touching the chip.",y:"Speculative decoding works in software. The open question is whether a fixed drafter still saves time after rejections and link delay.",c:"4 to 6 weeks in simulation",p:"Lower wall time than the model's own drafter, every cost counted."}];
+const allIdeas=[
+{g:"Silicon and the AI chip",r:[
+["Hardwired LLM, Bonsai 27B","Planned","Stable weights in ROM, a patch bank for upgrades. ROMA, BitROM and TOM already keep LoRA in SRAM, so the open claim is a patch that beats an equal-byte LoRA.",2],
+["MAC8","Built","Int8 multiply-add block to Sky130 layout. All 65,536 operand pairs correct, FIR output cut from 364 to 252 cycles.",4],
+["Streaming MAC8","Built in sim","Ready-valid wrapper, 6.74x faster than fused MAC8. A FIFO and DMA engine is planned.",4],
+["MAC8 Release","Software done","An $80 board takes a good model update and refuses a bad one. 240 of 240 frames matched. Waits on the board.",4],
+["Model-to-chip compiler","Built","Model file to a checked chip tile with a receipt. 1,929 of 1,929 frames, 19 of 19 prechecks.",2],
+["Packed matrix engine","Built","77 cycles against Ankhdjet's 396. 38 slew violations left, and about 12x the area of their array.",4],
+["Compact 1x2 engine","Cut","79 cycles in synthesis, then routing failed at 151.01% metal 2 demand.",7],
+["Updatable overlay","Built","Frozen base plus writable patch. Plus 3.39% and 6.88% routed area, 285-cycle query kept.",4],
+["Banking and overlay C","Cut","Banking used 40.6 to 46.8% more wire. Overlay C missed its 10% area target.",7],
+["Two patches, one frozen base","In progress","First patch now takes Banking77 from 201 to 217 of 240 and moves unrelated ARC by 2 of 200. The second missed its gate.",4],
+["Larger Bonsai tile","Retry queued","32,768 real weights. Routing failed at 182.92% capacity, so retry with a memory-local layout.",5],
+["Resident expert tile","Built","Kimi and Ergo weight slices kept on chip. 1.78x faster group latency, streamed core area down 29.70%.",4],
+["Near-memory MoE","Paused","Granite socket traffic down 20.86x cold. Ergo and Kimi need rented hosts, and MoNDE is prior art.",5],
+["Sparse update verifier","Built","149.9x fewer bytes to check one sparse update.",2],
+["Busy-expert tier, draft chip","Idea","Burn only the busy experts, or a fixed drafter with a swappable verifier.",5],
+["Second tapeout","Parked","Systolic MAC array or a mixed-signal block.",6],
+["Group-scale and Hadamard periphery","New","The per-128 scale and 1024-point Hadamard block that Ankhdjet says it is missing. Bit-exact on 10,000 vectors.",2],
+["Mask-ROM defect tolerance study","New","How many bad vias a hardwired model survives. No ROM-LLM paper reports it, and HC1 is 815 mm².",3],
+["Hostless text chip","New","Output head and sampler on the fabric. 1,000 tokens with no host traffic.",3],
+["tiny-ooo core explainer","New","A toy out-of-order RISC-V core with a browser animation, after tiny-gpu's 13,928 stars.",3],
+["ROM recipe quality ledger","New","Measured quality for the quantization recipes that ROMA, HNLPU and TOM hardwire and never score.",4],
+["Open analog Code-a-Chip notebook","New","A small mixed-signal block from spec to layout in a notebook. Next round has no dates.",4],
+["Weight signature handshake","New","A compiler-predicted signature the host checks before running. The test half of the defect study.",5],
+["ROM style crossover study","New","Via ROM, synthesized logic and lookup tables on the same weights. Overlaps the compiler.",5],
+["ROM power gating break-even","New","The token rate where per-layer ROM gating stops saving energy. Checks a TOM claim.",5],
+["Fixed-state mixer study","New","Quality per byte of run-time state, attention against a fixed-state mixer.",5]]},
+{g:"Release and inference software",r:[
+["Inference Release Gate","Built, loopback","Signed promote and rollback that checks worker identity. Cold p95 8.556 ms against 234.277 ms before. vLLM on GPU next.",2],
+["ServeFault benchmark","Planned","One fault catalog for LLM serving, every detector on the same harness.",2],
+["One release protocol","Planned","Same release steps on GPU, FPGA and chip.",2],
+["Prefill-decode overlap","Cut","NanoFlow and vllm-metal already do it.",7],
+["llama.cpp M5 prefill, compile-diff","Proposed","Bars of 1.5x and 1.3x, not yet run.",5],
+["Paged Attention Engine","Frozen","Existing C++ serving core with a paged KV cache. Extensions need an explicit reopen.",4],
+["KVProof","Dossier","Checks scheduler and KV-cache state against a spec. Not activated.",5],
+["GPU kernel campaign","Candidate","Kept from the August plan. Where its code lives is unresolved.",4],
+["TuneGuard","Parked","A proposal to fold it into KVProof is unresolved.",6],
+["MLIR or LLVM contribution","Candidate","One bounded upstream compiler fix with a numeric regression test. Not started.",2],
+["Decision-sensitive numerics","Narrowed","Kernel number errors that flip a model's answer. The generic audit was rejected.",4],
+["Energy per solved task","New","Joules per solved task for a small low-bit model with voting against a large one.",4]]},
+{g:"Verification, EDA and security",r:[
+["Hollow Pass","Built","Formal ground truth for RTL rewards. 22 of 24 pass SAT and exhaustive checks.",4],
+["Tripwire study","Built","Catches coding agents that weaken checks. 3 of 3 caught, 0 of 297 false alarms.",3],
+["SiliconGym-RI","Queued","Reward-integrity arena for chip-design agents, seeded on MAC8.",4],
+["Reusable proofs","Planned","Reuse proofs across accelerator changes. Target 2x less proof CPU.",4],
+["OpenROAD RAM sweep","Planned","All 4,096 RAM sizes checked, a task the maintainers asked for in issue 9392.",2],
+["Jane Street protocol engine","Pilot Dec 14","Proven per-instruction timing, due Jan 19 at 3:59 AM PT.",3],
+["DSLX RISC-V with MAC","Proposed","Leak-proof timing, proven within 30 minutes.",4],
+["iCE40 side-channel sensor","Proposed","Power leakage test on the FPGA.",5],
+["PPA cards vs Chipyard","Proposed","Area, power and speed cards against a known reference.",4],
+["Tiny Tapeout silicon vs STA","Proposed","Needs a dev kit.",4],
+["Energy receipts","Proposed","Energy per inference from Verilator activity and OpenSTA.",4],
+["Chip track P1 to P5","P1, P2 done","Metastability fit R squared 0.998. Timing, DFT and equivalence next.",4],
+["RTL benchmark hardening","Cut","RealBench, GateTruth and VeriThoughts overlap it.",7],
+["cocotb deprecation fix","Parked","A small upstream contribution.",2],
+["FPGA update fault campaign","Proposed","Preregistered faults against the model-update gate. AMD's fallback covers 4 config errors.",2],
+["Model-to-GDS vs hls4ml","Proposed","Same tiny models through our flow and through hls4ml with Vivado HLS.",5],
+["Open signoff extraction","Cut","Needs a closed golden extractor to check against.",7],
+["GPU design-rule checks","Cut","OpenDRC already reports about 37.7x on one rule class.",7],
+["Analog layout generator","Cut","gLayout and ALIGN already exist.",7],
+["Full SVA in Yosys","Cut","Years of compiler work, and Verific owns that path.",7],
+["Yosys PDK cell parsing","New","Make Yosys read IHP and ASAP7 cell Verilog. 68 ifnone lines and 17 primitives fail today.",2],
+["wafer.space run ID precheck","New","Catch dies without a run ID. 8 of 40 Run 2 dies shipped without one.",2],
+["Tiny Tapeout GDS summary","New","Slack per corner, area breakdown and real utilisation in the summary every submitter sees.",2],
+["LibreLane single-process STA","New","All corners in one OpenSTA session. The maintainer caps jobs at 4 on 32 GB.",2],
+["kepler-formal counterexample report","New","A machine-readable report the maintainer asked for on November 28, 2026.",2],
+["LibreLane buffer and ECO steps","New","Two flow steps the maintainer approved in principle. Routing fell from about 15 to about 5 minutes.",2],
+["IHP PDK flow CI","New","An RTL-to-GDS CI job and a resistor value check in LVS for the IHP PDK.",2],
+["Tiny Tapeout LEF prechecks","New","LEF rules that gate every shuttle submission. Depends on a parsing issue assigned to someone else.",2],
+["XLS netlist LEC demo","New","A runnable equivalence example Google's team wanted. Three people asked for it and none delivered.",2],
+["Yosys script line numbers","New","Script errors print file and line. About one week.",2],
+["OpenROAD check_ip box","New","One remaining IP check. Crowded, at least five other contributors in 2026.",2],
+["CDC-Bench","New","40 designs with seeded clock-domain bugs. No such LLM benchmark was found.",4],
+["ExceptionProof","New","Prove or refute LLM-written timing exceptions. 90% catch bar on 30 seeded bad ones.",4],
+["BucketBench-Open","New","Failure bucketing with known root causes, the problem Synopsys sponsored in 2026.",4],
+["Covered but unchecked","New","Mutants that survive agent tests reporting 100% coverage.",4],
+["LogDigest","New","Short structured facts from EDA logs so small local models can read them.",4],
+["NetEdit-Verify","New","A deterministic judge for netlist edits, after Cadence's 2026 contest problem.",4],
+["Formal hunt on hobby chips","New","Formal checks on three open hobby designs, every proof and trace published.",4],
+["Token-ROI ledger","New","Dollars per closed design for agents on the open flow. Price 3 runs first.",4],
+["PPA noise floor","New","Area and delay spread across proven-equivalent rewrites of 30 designs.",4],
+["OpenROAD command guard","New","Reject invalid OpenROAD commands before they run. 50% fewer failed calls is the bar.",4],
+["Jane Street layout extractor","New","A published tool that recovers the netlist from Jane Street's ASIC puzzle.",4],
+["iCE40 glitcher","New","Glitch his own microcontroller, success rate over 10,000 attempts.",4],
+["Open FPGA tool gain","New","A measured LUT and Fmax gain in Yosys and nextpnr on 20 designs, sent upstream.",4],
+["ScanCheck","New","Can an agent insert a scan chain without breaking the design. Niche.",5],
+["RTL leaderboard noise floor","New","Interval widths for RTL leaderboards. Near a cut idea and costly.",5],
+["Replayable evidence bundle","New","A replayable record for agent-made hardware changes. Close to SiliconGym-RI.",5]]},
+{g:"Edge and physical hardware",r:[
+["FPGA audio and MIDI","Planned","A live 16-tap filter, then MIDI.",4],
+["Vibration sensor and PCB","Planned","Calibrated sensor feeding the accelerator.",6],
+["Always-on low-power inference","Planned","Energy per valid result on a fixed sensor task.",5],
+["Keyword spotting on iCE40","Proposed","Within 2x of Lattice's 7 mW.",3],
+["BenchDock","Parked","Edge energy and latency study, no hardware bought.",6],
+["Measured-silicon quantization","Waits on silicon","Needs a returned chip.",5],
+["555 timer PCB","Built","Gerbers only.",6],
+["Self-checking litho optimizer","Blocked","Needs a reference simulator.",6],
+["Infer a machine before assembly","Idea","Not scoped.",6],
+["Edge-ML deploy platform","Cut","Edge Impulse already has a free plan.",7],
+["Robot inference-delay study","Reserve","How delay tied to robot state hurts control. Simulation only.",5],
+["No-CPU VGA demo","New","A VGA intro from pure logic on the iCE40, after a 429-point post.",3],
+["Ping in nanoseconds","New","The board answers ping with no CPU, latency measured against a Raspberry Pi.",3],
+["FPGA business card","New","A card-sized iCE40 board that runs a demo from USB-C. Cost unpriced.",3],
+["Desk projector lithography","New","Expose a resolution test pattern on copper-clad board. Safety and budget unchecked.",5]]},
+{g:"QNX and automotive",r:[
+["Deadline Guard","Built in QEMU","QNX supervisor that fences a robot AI. Caught 11 of 11 broken guards.",4],
+["Busload","Built","CAN DBC change gate in Jira. Would have held 55 of 400 past revision pairs.",2],
+["RunGuard","Built","Vehicle log checker. Its pilot failed with 38.9% false alarms.",7],
+["PortPilot","Cut","The name and idea already exist.",7],
+["Twelve other QNX ideas","Cut","Port-health CI, RT-Lint, a dashcam and more, each with a reason in the file.",7]]},
+{g:"ML, quantum and finance",r:[
+["Quantum circuit compiler","Built","Kaggle score 32.89049, rank 1,309 of 3,804.",4],
+["Sensor Bridge","Cut","Its result came in at minus 1.0 points.",7],
+["Representation geometry","Proposed","A research bet from an outreach reply.",5],
+["Exchange-feed gap certificates","Proposed","Market replay with stated ambiguity.",5],
+["Risk-estimator compiler","Proposed","Certified risk sensitivities.",5],
+["Strategy contradiction checker","Cut","Low novelty.",7],
+["Markets choose next observation","Cut","Too hard for now.",7],
+["Learn from one failure","Cut","FC-SWE and FailForge are close.",7],
+["Liquidity memory","Idea","Not scoped.",6],
+["Software infra builds","Parked","No EE signal.",6],
+["ITCH parser in logic","New","A market-data parser and top-of-book tracker in Verilog, checked with cocotb.",4]]}];
+const routes=[
+ {k:"Fastest win",n:"Measure the real rival",w:"Route Darga's 396-cycle controller on our exact flow. Its area was never measured.",y:"Its slower 4-accumulator version already needs 17,470.5 square microns. The fast one adds 28 accumulators, so it is likely bigger. If it is at least that big, our area times cycles is 4.97M against at least 6.92M.",c:"One flow run, about a day",p:"A routed area for the 396-cycle control, then area times cycles for both"},
+ {k:"The real one",n:"Fit in their tile",w:"Get the 79-cycle one-hot design to route on 1x2, the same footprint as Darga.",y:"It reached global route at 31,217.4 square microns, 91% full, then metal 2 hit 151% demand. Group activations, decode and first sums by row bank, and sweep lane count until it routes clean.",c:"Two to four weeks of runs",p:"Zero overflow, full signoff, every version under 396 cycles"},
+ {k:"Close the gap",n:"Zero slew",w:"Finish electrical closure on the routed 3x2 engine.",y:"Repair R2 left 38 slew violations at a 0.75 ns limit with everything else passing. A clean claim needs zero.",c:"Background Mac time until Dec 31",p:"Zero max-transition with fresh 9-corner extraction and exact 77-cycle replay"},
+ {k:"Their blind spot",n:"Win on updates",w:"Darga's weights are fixed when the mask is made. Ours can change after fab.",y:"Our shared-counter prototype added only 3.39% and 6.88% routed area to make weights writable. Ankhdjet cannot enter this category at all.",c:"Board work now, silicon later",p:"Two useful signed updates on one die, recovery from a power cut"}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById("cards").innerHTML=done.map((c,i)=>`<article class="card notch" style="--o:${i%3}"><p class="lab">${esc(c.st)}</p><h3 class="caps">${esc(c.n)}</h3><p>${esc(c.w)}</p><b class="big caps">${esc(c.b)}</b><p class="sub">${esc(c.s)}</p><p class="st"><span>Open</span><span>${esc(c.x)}</span></p></article>`).join("");
+document.getElementById("track").innerHTML=next.map(s=>`<article class="stop notch"><b class="d caps">${esc(s.d)}</b><p>${esc(s.t)}</p><p class="tag lab">${esc(s.g)}</p></article>`).join("");
+document.getElementById("ideas-grid").innerHTML=ideas.map(r=>`<article class="route notch"><p class="lab">${esc(r.k)}</p><h3 class="caps">${esc(r.n)}</h3><p>${esc(r.w)}</p><dl><dt>Why</dt><dd>${esc(r.y)}</dd><dt>Cost</dt><dd>${esc(r.c)}</dd><dt>Pass bar</dt><dd>${esc(r.p)}</dd></dl></article>`).join("");
+const tiers=[["Industry breaking","Empty on purpose. A frozen base with a small writable bank is already in three papers, so even the chip above lands one tier down if it works."],["Companies will implement","A maintainer, user or team has asked for it, or runs the workflow it fixes."],["Viral","A live demo, real silicon, or one number a stranger gets in a sentence."],["Can lead to interviews","Shows a skill chip and infra teams hire for, with evidence someone can check."],["Raises eyebrows","An interesting claim that is unproven, niche or blocked."],["OK","Fine practice, little signal."],["Bad","Cut, failed its pilot, or someone already did it."]];
+{const on=/^(Built|Software done|P1)/,off=/^(Cut|Parked|Blocked)/;const rows=allIdeas.flatMap(g=>g.r.map(r=>[...r,g.g]));const fresh=rows.filter(r=>r[1]==="New").length;document.getElementById("all-note").textContent=rows.length+" ideas in seven tiers"+(fresh?", "+fresh+" of them new from research":"")+". A tier is the best an idea could reach if it meets its own pass bar, not where it stands today. Numbers come from the files.";document.getElementById("allgrid").innerHTML=tiers.map((t,i)=>{const rs=rows.filter(r=>r[3]===i+1);return `<div class="grp"><h3 class="caps">${i+1}. ${esc(t[0])} <span class="cnt">${rs.length}</span></h3><p class="tnote">${esc(t[1])}</p>${rs.map(r=>`<div class="irow"><b>${esc(r[0])}</b><i class="${r[1]==="New"?"new":on.test(r[1])?"on":off.test(r[1])?"off":""}">${esc(r[1])}</i><span>${esc(r[2])}</span></div>`).join("")}</div>`}).join("")}
+document.getElementById("routes").innerHTML=routes.map(r=>`<article class="route notch"><p class="lab">${esc(r.k)}</p><h3 class="caps">${esc(r.n)}</h3><p>${esc(r.w)}</p><dl><dt>Why</dt><dd>${esc(r.y)}</dd><dt>Cost</dt><dd>${esc(r.c)}</dd><dt>Pass bar</dt><dd>${esc(r.p)}</dd></dl></article>`).join("");
+
+const root=document.documentElement,body=document.body,nav=document.getElementById("nav");
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const burger=document.getElementById("burger"),menu=document.getElementById("menu");
+const setMenu=o=>{body.classList.toggle("menu-open",o);burger.setAttribute("aria-expanded",o);burger.setAttribute("aria-label",o?"Close menu":"Open menu")};
+burger.addEventListener("click",()=>setMenu(!body.classList.contains("menu-open")));
+menu.addEventListener("click",e=>{if(e.target.closest("a"))setMenu(false)});
+addEventListener("keydown",e=>{if(e.key==="Escape")setMenu(false)});
+
+const track=document.getElementById("track");
+const step=d=>track.scrollBy({left:d*track.clientWidth*.8,behavior:reduce?"auto":"smooth"});
+document.getElementById("prev").addEventListener("click",()=>step(-1));
+document.getElementById("nextb").addEventListener("click",()=>step(1));
+track.addEventListener("keydown",e=>{if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)});
+
+const navIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)nav.classList.toggle("on-dark",e.target.dataset.nav==="dark")},{rootMargin:"-3% 0px -96% 0px"});
+document.querySelectorAll("[data-nav]").forEach(s=>navIO.observe(s));
+
+let lastY=0;
+const marq=document.getElementById("marq");
+const cards=[...document.querySelectorAll(".card")];
+const onScroll=()=>{const y=scrollY;const s=1.2-Math.min(y/(innerHeight*.1),1)*.2;nav.style.setProperty("--s",innerWidth>991?s:1);marq.classList.toggle("flip",y<lastY);lastY=y;
+ if(!reduce&&innerWidth>991)for(const c of cards){const r=c.getBoundingClientRect();const p=Math.min(Math.max((innerHeight-r.top)/innerHeight,0),1);c.style.setProperty("--off",`${(1-p)*(+c.style.getPropertyValue("--o"))*5}rem`)}};
+addEventListener("scroll",onScroll,{passive:true});onScroll();
+
+const st=document.getElementById("statement");
+const splitLines=el=>{const html=el.innerHTML;const tmp=document.createElement("div");tmp.innerHTML=html;const parts=[];tmp.childNodes.forEach(n=>{if(n.nodeType===3)n.textContent.split(/(\s+)/).forEach(w=>{if(w)parts.push(w.trim()?`<span class="w">${esc(w)}</span>`:" ")});else parts.push(`<span class="w">${n.outerHTML}</span>`)});el.innerHTML=parts.join("");const ws=[...el.querySelectorAll(".w")];const lines=[];let top=null;for(const w of ws){if(w.offsetTop!==top){lines.push([]);top=w.offsetTop}lines[lines.length-1].push(w.innerHTML)}el.innerHTML=lines.map(l=>`<span class="line hl">${l.join(" ")}</span>`).join(" ")};
+const fontsOk=document.fonts?document.fonts.ready:Promise.resolve();
+fontsOk.then(()=>{if(!reduce)splitLines(st);
+const hls=[...document.querySelectorAll(".hl")];
+if(!reduce&&"IntersectionObserver" in window){
+ const below=hls.filter(h=>h.getBoundingClientRect().top>innerHeight*.9);
+ below.forEach(h=>h.classList.add("pre"));
+ const groups=new Map();
+ const hlIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const el=e.target;const sib=[...el.parentElement.querySelectorAll(":scope>.hl.pre")];const i=Math.max(sib.indexOf(el),0);setTimeout(()=>{el.classList.add("go");el.classList.remove("pre")},i*150);hlIO.unobserve(el)}},{rootMargin:"0px 0px -5% 0px"});
+ below.forEach(h=>hlIO.observe(h));
+ setTimeout(()=>below.forEach(h=>{h.classList.remove("pre")}),3500);
+}});
+
+const cv=document.getElementById("gl");
+const gl=cv.getContext("webgl",{antialias:false,premultipliedAlpha:false});
+const ext=gl&&gl.getExtension("OES_standard_derivatives");
+if(!gl||!ext){root.classList.add("nogl")}else{
+ const vs=`attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
+ const fs=`#extension GL_OES_standard_derivatives : enable
+precision highp float;uniform sampler2D uTex,uMask;uniform vec2 uRes;uniform vec4 uImg,uCopy;uniform float uT,uDpr;
+vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;}vec4 mod289(vec4 x){return x-floor(x*(1./289.))*289.;}vec4 perm(vec4 x){return mod289(((x*34.)+1.)*x);}
+float sn(vec3 v){const vec2 C=vec2(1./6.,1./3.);const vec4 D=vec4(0.,.5,1.,2.);vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;i=mod289(i);vec4 p=perm(perm(perm(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));float n_=.142857142857;vec3 ns=n_*D.wyz-D.xzx;vec4 j=p-49.*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.*x_);vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.-abs(x)-abs(y);vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);vec4 s0=floor(b0)*2.+1.;vec4 s1=floor(b1)*2.+1.;vec4 sh=-step(h,vec4(0.));vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);vec4 nr=1.79284291400159-.85373472095314*vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3));p0*=nr.x;p1*=nr.y;p2*=nr.z;p3*=nr.w;vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.);m=m*m;return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));}
+float iso(float f,float w){return 1.-smoothstep(0.,w*fwidth(f),abs(fract(f-.5)-.5));}
+void main(){vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uDpr;vec2 su=px/(uRes/uDpr);
+ vec2 q=px/900.;float t=uT*.1;vec3 w=vec3(q,t);float wx=sn(w+vec3(0.,0.,7.))*.5;float n=sn(vec3(q+wx,t))*.5+.5;
+ float f=n*9.;float ln=iso(f,1.1);
+ vec4 mk=texture2D(uMask,su);float mv=mk.r;
+ vec2 c0=uCopy.xy,c1=uCopy.xy+uCopy.zw;vec2 dd=max(max(c0-px,px-c1),0.);float guard=smoothstep(0.,90.,length(dd));
+ float m=step(.18+.12*(n-.5),mv)*guard;
+ vec2 iu=(px-uImg.xy)/uImg.zw;float inside=step(0.,iu.x)*step(iu.x,1.)*step(0.,iu.y)*step(iu.y,1.);
+ vec3 im=texture2D(uTex,iu).rgb;float lum=dot(im,vec3(.3,.59,.11));
+ float bp=smoothstep(.16,.48,lum)*inside;float scan=pow(fract(-iu.y*10.-uT*.35),4.)*.12*inside;
+ vec3 W=vec3(1.),L=vec3(.784,.835,.961),NV=vec3(.039,.102,.29),NL=vec3(.09,.18,.43),BP=vec3(.71,.78,.97);
+ vec3 rest=mix(W,L,ln*.9);rest=mix(rest,BP,clamp(bp*.55+scan,0.,1.));
+ vec3 dark=mix(NV,NL,ln);dark=mix(dark,im,inside*smoothstep(.05,.16,lum));
+ gl_FragColor=vec4(mix(rest,dark,m),1.);}`;
+ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+ try{
+ const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+ const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ const ap=gl.getAttribLocation(pr,"p");gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,2,gl.FLOAT,false,0,0);
+ const U=n=>gl.getUniformLocation(pr,n);const uRes=U("uRes"),uImg=U("uImg"),uCopy=U("uCopy"),uT=U("uT"),uDpr=U("uDpr");
+ const mkTex=(unit)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([6,10,20,255]));return t};
+ const texImg=mkTex(0),texMask=mkTex(1);gl.uniform1i(U("uTex"),0);gl.uniform1i(U("uMask"),1);
+ const img=new Image();img.onload=()=>{gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texImg);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);draw()};img.src="img/die.webp";
+ const mc=document.createElement("canvas"),mx=mc.getContext("2d");
+ const hero=document.querySelector(".hero"),copy=document.querySelector(".hero-copy");
+ let W=0,H=0,dpr=1,rect=[0,0,1,1];
+ const size=()=>{W=hero.clientWidth;H=hero.clientHeight;dpr=Math.min(devicePixelRatio||1,innerWidth>768?1.25:2);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);gl.viewport(0,0,cv.width,cv.height);mc.width=Math.ceil(W/4);mc.height=Math.ceil(H/4);mx.fillStyle="#000";mx.fillRect(0,0,mc.width,mc.height);
+  const asp=836/1500;if(W>991){const w=W*.66,h=w*asp;rect=[W-w*.97,(H-h)/2-H*.04,w,h]}else{const w=W*1.15,h=w*asp;rect=[-W*.08,H*.1,w,h]}
+  const r=copy.getBoundingClientRect(),hr=hero.getBoundingClientRect();gl.uniform4f(uCopy,r.left-hr.left,r.top-hr.top,r.width,r.height);
+  gl.uniform2f(uRes,cv.width,cv.height);gl.uniform1f(uDpr,dpr);gl.uniform4f(uImg,rect[0],rect[1],rect[2],rect[3])};
+ let px=null,py=null,lastMove=-9e9,t0=performance.now(),idleStart=null,cyc=null;
+ const stamp=(x0,y0,x1,y1)=>{const d=Math.hypot(x1-x0,y1-y0);const r=Math.min(22+d*.35,48)/4;const n=Math.max(1,Math.ceil(d/6));for(let i=0;i<=n;i++){const x=(x0+(x1-x0)*i/n)/4,y=(y0+(y1-y0)*i/n)/4;const g=mx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,"rgba(255,255,255,.9)");g.addColorStop(1,"rgba(255,255,255,0)");mx.fillStyle=g;mx.beginPath();mx.arc(x,y,r,0,7);mx.fill()}};
+ const moveTo=(x,y)=>{if(px!==null)stamp(px,py,x,y);px=x;py=y};
+ hero.addEventListener("pointermove",e=>{const r=hero.getBoundingClientRect();lastMove=performance.now();idleStart=null;moveTo(e.clientX-r.left,e.clientY-r.top)});
+ hero.addEventListener("pointerleave",()=>{px=null});
+ const rnd=(a,b)=>a+Math.random()*(b-a);
+ const idle=now=>{if(idleStart===null){idleStart=now;cyc={ax:rnd(.45,.8),yc:rnd(-.05,.4),ay:rnd(.12,.35),k:Math.random()<.5?3:4,dir:Math.random()<.5?1:-1};px=null}
+  const e=(now-idleStart)/1000%9.5;if(e<0.02)cyc={ax:rnd(.45,.8),yc:rnd(-.05,.4),ay:rnd(.12,.35),k:Math.random()<.5?3:4,dir:Math.random()<.5?1:-1};
+  let p;if(e<2.5)p=e/2.5;else if(e<4)p=1;else if(e<6.5)p=1-(e-4)/2.5;else{px=null;return}
+  const pe=p<.5?2*p*p:1-(-2*p+2)**2/2;const nx=-Math.cos(pe*cyc.k*Math.PI)*cyc.ax*cyc.dir;const ny=cyc.yc+Math.cos(p*Math.PI)*cyc.ay;
+  moveTo((nx*.5+.5)*W,(1-(ny*.5+.5))*H)};
+ let vis=true,raf=0;
+ const draw=()=>{const now=performance.now();gl.uniform1f(uT,reduce?4:(now-t0)/1000);
+  if(!reduce){const quiet=now-Math.max(lastMove,t0+500);if(quiet>2000)idle(now)}
+  mx.globalCompositeOperation="source-over";mx.fillStyle="rgba(0,0,0,.05)";mx.fillRect(0,0,mc.width,mc.height);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,texMask);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,mc);
+  gl.drawArrays(gl.TRIANGLES,0,3)};
+ const loop=()=>{draw();if(vis&&!reduce)raf=requestAnimationFrame(loop)};
+ const heroIO=new IntersectionObserver(es=>{vis=es[0].isIntersecting;cancelAnimationFrame(raf);if(vis)loop()});heroIO.observe(hero);
+ const ro=new ResizeObserver(()=>{size();draw()});ro.observe(hero);
+ size();
+ }catch(err){root.classList.add("nogl")}
+}
+}
+</script>
+</body>
+</html>
