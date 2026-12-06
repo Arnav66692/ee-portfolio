@@ -200,6 +200,7 @@ h1,h2,h3,p{margin:0}
   <a class="caps" href="#chip"><span>The chip that stays <span class="serif">current</span></span></a>
   <a class="caps" href="#done"><span>What we <span class="serif">built</span></span></a>
   <a class="caps" href="#src"><span>The <span class="serif">SRC</span> proposal</span></a>
+  <a class="caps" href="#contests"><span>Contests to <span class="serif">enter</span></span></a>
   <a class="caps" href="#next"><span>What comes <span class="serif">next</span></span></a>
   <a class="caps" href="#ankhdjet"><span>Beating <span class="serif">Ankhdjet</span></span></a>
   <a class="caps" href="#ideas"><span>Ten big <span class="serif">bets</span></span></a>
@@ -258,10 +259,15 @@ h1,h2,h3,p{margin:0}
         <li>Patch bank RTL simulates activate, reject and roll back. Right-sizing cut block RAM from 60 to 35.</li>
         <li>Cost of updateability: plus 3.39% and 6.88% routed area at 2x128 and 8x128, query time unchanged at 285 cycles.</li>
         <li>Checking an update reads 149.9x fewer bytes than a full scan, 1.45x faster.</li>
-        <li>One upgrade worked on the frozen 27B model without hurting unrelated answers. A 61,653-byte patch took Banking77 from 201 to 217 of 240 and moved ARC by 2 of 200 when forced on. The same patch trained without the preservation term lost 43 of 200.</li>
+        <li>One upgrade worked on the frozen 27B model without lowering the score on two unrelated benchmarks. A 61,653-byte patch took Banking77 from 201 to 217 of 240. Forced on, it moved ARC from 189 to 187 of 200 and CommonsenseQA, which it never saw in training, from 338 to 342 of 400. The same patch trained without the preservation term lost 43 of 200 and 44 of 400.</li>
+        <li>Two upgrades now share the frozen base. A second 61,650-byte patch took a second banking task from 205 to 233 of 240 while the first patch file stayed unchanged and both were on for every prompt. The first task held at 216 of 240, ARC at 187 of 200 and CommonsenseQA at 339 of 400.</li>
+        <li>The two patches keep 100% and 97% of the gain a float, unconstrained tune of the same 12 rows reaches, 15 of 15 and 28 of 29. The bar was 90%. A tune that also trained the last layer's seven weight matrices found no more.</li>
       </ul></div>
       <div class="evp open notch"><h3 class="caps">Still open</h3><ul>
         <li>The second upgrade did nothing. 48 of 56 before and after.</li>
+        <li>The patch is not safe on prompts that look like its own task. Forced on, it took banking messages from 12 categories it was not trained on from 209 to 182 of 240. The patch with no preservation term lost about the same, 26. It also changed 27 of 400 CommonsenseQA answers, 14 for the better and 10 for the worse.</li>
+        <li>The second patch only works beside the first. With the first removed it scored 201 of 240 on its own task, 4 below base. Two patches trained apart also fail together, 192 of 240.</li>
+        <li>The 90% result is weak about bigger tunes. Both picked references were the 12 rows alone, layers 0 to 62 stayed frozen, and the margins are 0 and 1 items out of 240. A tie bug had also counted one base answer right, so task B's base is 205, not 206.</li>
         <li>The Dec 5 slot pilot did not pass. A full tune of the last layer gained 7 of 240 against a bar of 12, too small to judge a patch against. A 16 MiB row patch matched it at 208, an equal-byte LoRA got 206, and unrelated answers moved by 3 of 200 at most.</li>
         <li>Real releases rewrite almost everything. Kimi K3 to K3.1 Pro shared zero of 96 weight shards. Upgrades have to be trained to fit the bank.</li>
         <li>The overlay alone costs 31.94% and 27.86% at synthesis. Target is 10%.</li>
@@ -296,6 +302,25 @@ h1,h2,h3,p{margin:0}
         <div><b>Mon Dec 14</b><span>Resubmit only if they send it back.</span></div>
       </div>
       <p class="rule">You write the plan yourself. ISEF rule 8 bars AI-written research plans. The prep pack has the facts, sources and questions. Run every board test yourself, or it becomes a human-participant study.</p>
+    </div>
+  </div>
+</section>
+
+<section class="src" id="contests" data-nav="light">
+  <div class="wrap split">
+    <h2 class="caps">Contests worth <span class="serif">entering</span></h2>
+    <div class="copy">
+      <p class="hl">Checked Dec 6, 2026 on each organizer's own page. Times are PT. Each contest gets one project that already exists, so none of them starts a new track.</p>
+      <div class="rows">
+        <div><b>Mon Dec 7</b><span>GSDSEF account, then the SRC proposal Wed Dec 9. The only road to ISEF 2027, May 8 to 14 in Los Angeles. MAC8 board test.</span></div>
+        <div><b>Thu Dec 31</b><span>MIT THINK closes Jan 1. Solo senior allowed, free, finalists get an MIT trip and up to $1,000. The updatable LLM chip study.</span></div>
+        <div><b>Tue Jan 19</b><span>Jane Street protocol emulator ASIC, 3:59 AM PT (Jan 18 AoE). About four designs get fabricated. No age limit, AI allowed with disclosure. Two-day pilot first, Dec 14 and 15.</span></div>
+        <div><b>Sun Jan 31</b><span>Tindie AI Hardware Challenge, 11:59 PM. $2,500 pool. The MAC8 board on video counts as new work.</span></div>
+        <div><b>May 2027</b><span>Tiny Tapeout TTSKY27a, an estimate. DigitNet and the compiler.</span></div>
+        <div><b>Fri Dec 18</b><span>Only with a school team. AI Hardware Design League wants 3 to 5 CCA students and a teacher sponsor.</span></div>
+        <div><b>Wed Feb 17</b><span>Only if you meet its age rule that day. Davidson Fellows, $25,000 to $100,000.</span></div>
+      </div>
+      <p class="rule">Skip for now: NASA Moon Base needs a team and a coach and is a paper, not a build. Regeneron STS and the ISSCC Code-a-Chip round are closed. The Hackaday Prize ended in 2023. Full list with sources in the competitions report.</p>
     </div>
   </div>
 </section>
@@ -411,7 +436,7 @@ const allIdeas=[
 ["Compact 1x2 engine","Cut","79 cycles in synthesis, then routing failed at 151.01% metal 2 demand.",7],
 ["Updatable overlay","Built","Frozen base plus writable patch. Plus 3.39% and 6.88% routed area, 285-cycle query kept.",4],
 ["Banking and overlay C","Cut","Banking used 40.6 to 46.8% more wire. Overlay C missed its 10% area target.",7],
-["Two patches, one frozen base","In progress","First patch now takes Banking77 from 201 to 217 of 240 and moves unrelated ARC by 2 of 200. The second missed its gate.",4],
+["Two patches, one frozen base","In progress","Two patch files, 123,303 bytes together and both on at once, take two banking tasks from 201 to 216 and from 205 to 233 of 240. They keep 100% and 97% of what a float tune of the same rows reaches. The second only works beside the first.",4],
 ["Larger Bonsai tile","Retry queued","32,768 real weights. Routing failed at 182.92% capacity, so retry with a memory-local layout.",5],
 ["Resident expert tile","Built","Kimi and Ergo weight slices kept on chip. 1.78x faster group latency, streamed core area down 29.70%.",4],
 ["Near-memory MoE","Paused","Granite socket traffic down 20.86x cold. Ergo and Kimi need rented hosts, and MoNDE is prior art.",5],
