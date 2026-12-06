@@ -2,7 +2,7 @@
 
 Arnav Singh builds chips and tools that check an AI model before it ships. This repo holds the status board for that work: what is built, what each project measured, what is still open, and what comes next.
 
-**Live board:** https://claude.ai/artifact/96cvKcLyFi42BZbzJEMSvE
+**Live board:** https://arnav66692.github.io/ee-portfolio/
 
 ![MAC8 routed layout on SkyWater 130 nm](docs/img/die.webp)
 
@@ -69,9 +69,9 @@ python3 scripts/build_single.py
 
 This writes `build/index-single.html`, about 370 KB.
 
-## Host it on GitHub Pages
+## Hosting
 
-Once the repo is public, open Settings, then Pages, and set the source to the `main` branch and the `/docs` folder. The board will then be served at `https://arnav66692.github.io/ee-portfolio/`.
+GitHub Pages serves the `docs` folder on `main` at https://arnav66692.github.io/ee-portfolio/. A push to `main` redeploys it in about a minute.
 
 ## How the work was done
 
